@@ -4,6 +4,7 @@ Ett verktyg som skapar HTML-taggar för en webbsida. Klistra in sidans text, fyl
 
 ![META verktyget GUI](META1.png)
 ![ETA verktyget GUI](META2.png)
+![ETA verktyget GUI](META3.png)
 
 ## Funktioner
 - Klistra in sidtext eller läs in en `.txt`-fil.
