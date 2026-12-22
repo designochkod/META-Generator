@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO-meta-generator</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #263445;
+      background: #eef1f4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+
+    main {
+      width: min(100%, 780px);
+      padding: 28px;
+      background: #fff;
+      border: 1px solid #dce4ec;
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgb(39 61 82 / 8%);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .intro,
+    .hint {
+      color: #637386;
+      line-height: 1.5;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+    }
+
+    .hint {
+      margin: 7px 0 0;
+      font-size: 0.88rem;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-weight: 650;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd6e1;
+      border-radius: 9px;
+      background: #fbfdff;
+      color: #263445;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: 3px solid rgb(135 190 235 / 35%);
+      border-color: #78add7;
+    }
+
+    input[type="file"] {
+      max-width: 100%;
+      color: #526579;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #b9dcf6;
+      color: #183750;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #a5d0f0;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #5798cc;
+      outline-offset: 2px;
+    }
+
+    .secondary {
+      background: #e8f1f8;
+    }
+
+    .secondary:hover {
+      background: #d9eaf7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metrics {
+      margin: 7px 0 0;
+      color: #526579;
+      font-size: 0.88rem;
+    }
+
+    .field-error {
+      margin: 6px 0 0;
+      color: #b42318;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .field-error:empty {
+      display: none;
+    }
+
+    .invalid {
+      border-color: #b42318 !important;
+    }
+
+    .output {
+      min-height: 420px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: hidden;
+    }
+
+    #status {
+      min-height: 1.4em;
+      margin: 12px 0 0;
+      color: #42627d;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SEO-meta-generator</h1>
+    <p class="intro">Klistra in sidans text eller läs in en .txt-fil. Fyll i de uppgifter du vill använda och generera HTML-taggarna.</p>
+
+    <label for="sourceText">Sidans text</label>
+    <textarea id="sourceText" placeholder="Klistra in sidans text här…" aria-describedby="sourceError"></textarea>
+    <p class="field-error" id="sourceError" aria-live="polite"></p>
+
+    <label for="fileInput">Eller läs in en textfil</label>
+    <input id="fileInput" type="file" accept=".txt,text/plain">
+    <p class="field-error" id="fileError" aria-live="polite"></p>
+
+    <label for="pageTitle">Sidtitel</label>
+    <input id="pageTitle" type="text" maxlength="200" placeholder="Skriv en unik titel för sidan">
+    <p class="metrics" id="titleMetrics">0 tecken · cirka 0 px</p>
+    <p class="hint">Om fältet lämnas tomt används början av beskrivningen som titel.</p>
+
+    <label for="description">Meta-beskrivning</label>
+    <textarea id="description" placeholder="Skriv en beskrivning eller fyll i sidans text ovan." aria-describedby="descriptionError"></textarea>
+    <p class="metrics" id="descriptionMetrics">0 tecken · cirka 0 px</p>
+    <p class="hint">Beskrivningen förkortas inte automatiskt. Korta den manuellt till högst 320 tecken.</p>
+    <p class="field-error" id="descriptionError" aria-live="polite"></p>
+
+    <label for="canonicalUrl">Canonical-URL</label>
+    <input id="canonicalUrl" type="url" placeholder="https://www.exempel.se/sida" aria-describedby="canonicalError">
+    <p class="hint">Används för rel="canonical" och og:url.</p>
+    <p class="field-error" id="canonicalError" aria-live="polite"></p>
+
+    <label for="imageUrl">Bildadress för delning</label>
+    <input id="imageUrl" type="url" placeholder="https://www.exempel.se/bilder/delning.jpg" aria-describedby="imageError">
+    <p class="hint">Används för og:image och twitter:image.</p>
+    <p class="field-error" id="imageError" aria-live="polite"></p>
+
+    <label for="imageAlt">Alternativ text för bilden</label>
+    <input id="imageAlt" type="text" maxlength="300" placeholder="Beskriv kort vad bilden visar" aria-describedby="imageAltError">
+    <p class="hint">Krävs när en bildadress anges. Skriv minst två beskrivande ord.</p>
+    <p class="field-error" id="imageAltError" aria-live="polite"></p>
+
+    <label for="robots">Robots-inställning</label>
+    <select id="robots">
+      <option value="index, follow">index, follow</option>
+      <option value="noindex, follow">noindex, follow</option>
+      <option value="index, nofollow">index, nofollow</option>
+      <option value="noindex, nofollow">noindex, nofollow</option>
+    </select>
+
+    <p class="hint">Ikonlänkarna förutsätter att ikonfilerna finns på de angivna sökvägarna.</p>
+
+    <div class="actions">
+      <button id="generateButton" type="button">Generera HTML</button>
+    </div>
+
+    <label for="output">Meta-taggar och ikonlänkar i HTML-format</label>
+    <textarea id="output" class="output" readonly spellcheck="false" wrap="soft"></textarea>
+
+    <div class="actions">
+      <button id="copyButton" class="secondary" type="button">Kopiera</button>
+      <button id="selectButton" class="secondary" type="button">Markera output</button>
+    </div>
+
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const sourceText = document.getElementById("sourceText");
+    const fileInput = document.getElementById("fileInput");
+    const pageTitle = document.getElementById("pageTitle");
+    const description = document.getElementById("description");
+    const canonicalUrl = document.getElementById("canonicalUrl");
+    const imageUrl = document.getElementById("imageUrl");
+    const imageAlt = document.getElementById("imageAlt");
+    const robots = document.getElementById("robots");
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    function cleanText(value) {
+      return value.replace(/\s+/g, " ").trim();
+    }
+
+    function escapeAttribute(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeText(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function isValidHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function hasValidAltText(value) {
+      const words = cleanText(value).split(/\s+/);
+      return words.length >= 2 && words.every(word => /[\p{L}\p{N}]/u.test(word));
+    }
+
+    function setError(input, errorId, message) {
+      const errorElement = document.getElementById(errorId);
+      errorElement.textContent = message;
+      input.classList.toggle("invalid", Boolean(message));
+
+      if (message) {
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
+    }
+
+    function clearValidationErrors() {
+      setError(sourceText, "sourceError", "");
+      setError(description, "descriptionError", "");
+      setError(canonicalUrl, "canonicalError", "");
+      setError(imageUrl, "imageError", "");
+      setError(imageAlt, "imageAltError", "");
+    }
+
+    function focusFirstInvalidField() {
+      const firstInvalid = document.querySelector(".invalid");
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        firstInvalid.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    }
+
+    function updateMetrics() {
+      if (context) {
+        context.font = "18px Arial";
+      }
+
+      const titleWidth = context
+        ? Math.round(context.measureText(pageTitle.value).width)
+        : 0;
+
+      const descriptionWidth = context
+        ? Math.round(context.measureText(description.value).width)
+        : 0;
+
+      document.getElementById("titleMetrics").textContent =
+        `${pageTitle.value.length} tecken · cirka ${titleWidth} px`;
+
+      document.getElementById("descriptionMetrics").textContent =
+        `${description.value.length} tecken · cirka ${descriptionWidth} px`;
+    }
+
+    function updateDescriptionFromSource() {
+      description.value = cleanText(sourceText.value);
+      setError(sourceText, "sourceError", "");
+      setError(description, "descriptionError", "");
+      updateMetrics();
+    }
+
+    function generateTags() {
+      clearValidationErrors();
+      status.textContent = "";
+
+      const source = cleanText(sourceText.value);
+      const desc = cleanText(description.value || source);
+      const canonical = canonicalUrl.value.trim();
+      const image = imageUrl.value.trim();
+      const alt = cleanText(imageAlt.value);
+      let hasErrors = false;
+
+      if (!desc) {
+        setError(
+          description,
+          "descriptionError",
+          "Skriv en meta-beskrivning eller klistra in sidans text ovan."
+        );
+        hasErrors = true;
+      } else if (desc.length > 320) {
+        setError(
+          description,
+          "descriptionError",
+          `Beskrivningen är ${desc.length} tecken. Korta den manuellt till högst 320 tecken.`
+        );
+        hasErrors = true;
+      }
+
+      if (canonical && !isValidHttpUrl(canonical)) {
+        setError(
+          canonicalUrl,
+          "canonicalError",
+          "Ange en giltig URL som börjar med http:// eller https://."
+        );
+        hasErrors = true;
+      }
+
+      if (image && !isValidHttpUrl(image)) {
+        setError(
+          imageUrl,
+          "imageError",
+          "Ange en giltig URL som börjar med http:// eller https://."
+        );
+        hasErrors = true;
+      }
+
+      if (image && !alt) {
+        setError(
+          imageAlt,
+          "imageAltError",
+          "Alternativ text krävs när du anger en bildadress. Beskriv bilden med minst två ord."
+        );
+        hasErrors = true;
+      } else if (image && !hasValidAltText(alt)) {
+        setError(
+          imageAlt,
+          "imageAltError",
+          "Skriv minst två ord med bokstäver eller siffror, separerade med mellanslag."
+        );
+        hasErrors = true;
+      }
+
+      if (hasErrors) {
+        output.value = "";
+        focusFirstInvalidField();
+        return;
+      }
+
+      const title = cleanText(pageTitle.value) || desc.slice(0, 60).trim();
+      const safeTitle = escapeAttribute(title);
+      const safeDesc = escapeAttribute(desc);
+      const safeRobots = escapeAttribute(robots.value);
+
+      const tags = [
+        `<title>${escapeText(title)}</title>`,
+        `<meta name="description" content="${safeDesc}">`,
+        `<meta name="robots" content="${safeRobots}">`,
+        `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:;">`,
+        `<meta name="referrer" content="strict-origin">`,
+        `<meta property="og:type" content="website">`,
+        `<meta property="og:title" content="${safeTitle}">`,
+        `<meta property="og:description" content="${safeDesc}">`,
+        `<meta property="og:locale" content="sv_SE">`,
+        `<meta name="twitter:card" content="summary_large_image">`,
+        `<meta name="twitter:title" content="${safeTitle}">`,
+        `<meta name="twitter:description" content="${safeDesc}">`
+      ];
+
+      if (canonical) {
+        const safeCanonical = escapeAttribute(canonical);
+        tags.push(`<link rel="canonical" href="${safeCanonical}">`);
+        tags.push(`<meta property="og:url" content="${safeCanonical}">`);
+      }
+
+      if (image) {
+        const safeImage = escapeAttribute(image);
+        const safeAlt = escapeAttribute(alt);
+        tags.push(`<meta property="og:image" content="${safeImage}">`);
+        tags.push(`<meta property="og:image:alt" content="${safeAlt}">`);
+        tags.push(`<meta name="twitter:image" content="${safeImage}">`);
+        tags.push(`<meta name="twitter:image:alt" content="${safeAlt}">`);
+      }
+
+      tags.push(
+        `<link rel="apple-touch-icon" sizes="180x180" href="bilder/apple-touch-icon.png">`,
+        `<link rel="icon" type="image/png" sizes="32x32" href="bilder/favicon-32x32.png">`,
+        `<link rel="icon" type="image/png" sizes="16x16" href="bilder/favicon-16x16.png">`,
+        `<link rel="manifest" href="site.webmanifest">`
+      );
+
+      output.value = tags.join("\n");
+      status.textContent = "HTML-taggarna har genererats.";
+    }
+
+    sourceText.addEventListener("input", updateDescriptionFromSource);
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      try {
+        sourceText.value = await file.text();
+        updateDescriptionFromSource();
+        document.getElementById("fileError").textContent = "";
+        status.textContent = "Textfilen lästes in. Kontrollera beskrivningen och generera taggarna.";
+      } catch {
+        document.getElementById("fileError").textContent =
+          "Filen kunde inte läsas. Kontrollera att det är en giltig textfil.";
+      }
+    });
+
+    description.addEventListener("input", () => {
+      setError(description, "descriptionError", "");
+      updateMetrics();
+    });
+
+    canonicalUrl.addEventListener("input", () => {
+      setError(canonicalUrl, "canonicalError", "");
+    });
+
+    imageUrl.addEventListener("input", () => {
+      setError(imageUrl, "imageError", "");
+    });
+
+    imageAlt.addEventListener("input", () => {
+      setError(imageAlt, "imageAltError", "");
+    });
+
+    pageTitle.addEventListener("input", updateMetrics);
+
+    document.getElementById("generateButton").addEventListener("click", generateTags);
+
+    document.getElementById("selectButton").addEventListener("click", () => {
+      if (!output.value) {
+        status.textContent = "Det finns ingen output att markera.";
+        return;
+      }
+
+      output.focus();
+      output.select();
+      status.textContent = "Outputen är markerad.";
+    });
+
+    document.getElementById("copyButton").addEventListener("click", async () => {
+      if (!output.value) {
+        status.textContent = "Generera HTML-taggar innan du kopierar.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = "HTML-taggarna har kopierats.";
+      } catch {
+        output.focus();
+        output.select();
+        status.textContent = "Outputen är markerad. Kopiera den manuellt.";
+      }
+    });
+
+    updateMetrics();
+  </script>
+</body>
+</html>
